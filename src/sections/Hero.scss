@@ -1,0 +1,98 @@
+.hero {
+  position: relative;
+  min-height: f(720);
+  padding-top: f(250, 170);
+  padding-bottom: 40px;
+
+  &__ring {
+    position: absolute;
+    top: 0;
+    overflow: hidden;
+    mix-blend-mode: screen; // black backdrop of the artwork disappears
+
+    img {
+      width: 100%;
+      height: auto;
+    }
+
+    &--left {
+      left: 0;
+      width: f(735, 330);
+    }
+
+    &--right {
+      right: 0;
+      width: f(600, 270);
+    }
+  }
+
+  // Soft dark ellipse that keeps the copy readable over the rings.
+  &__shade {
+    position: absolute;
+    left: 50%;
+    top: f(386.7);
+    width: f(1485.8);
+    height: f(256.3);
+    border-radius: 50%;
+    background: rgba($bg, 0.6);
+    filter: blur(f(100));
+    transform: translateX(calc(-50% - #{f(65.4)}));
+  }
+
+  &__particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    canvas { display: block; }
+  }
+
+  &__content {
+    position: relative;
+    width: f(1450);
+    max-width: calc(100% - 40px);
+    margin: 0 auto;
+    text-align: center;
+
+    h1 {
+      font-size: f(64, 32);
+      line-height: 1.5;
+      letter-spacing: 1px;
+    }
+
+    em {
+      font-style: normal;
+      font-weight: 500;
+      // Figma runs the gradient across the whole heading; these stops show the
+      // slice that falls on the highlighted words.
+      @include gradient-text(linear-gradient(90deg, #00fff3 -45%, #ab5eff 104%));
+    }
+
+    p {
+      max-width: f(995, 640);
+      margin: f(35, 20) auto 0;
+      font-size: f(22, 16);
+      letter-spacing: 0.02em;
+      color: $text-muted;
+    }
+  }
+
+  &__cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 32px;
+    margin-top: f(48, 32);
+  }
+
+  @include down($bp-md) {
+    padding-top: 150px;
+
+    &__content h1 { line-height: 1.3; }
+  }
+
+  @include down($bp-sm) {
+    &__cta { gap: 14px; }
+    &__cta .btn { padding-inline: 18px; font-size: 14px; }
+  }
+}

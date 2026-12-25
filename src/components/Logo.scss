@@ -1,0 +1,22 @@
+.logo {
+  display: block;
+  width: 1em;
+  line-height: 1;
+
+  svg {
+    display: block;
+    width: 1em;
+    height: 0.25em;
+  }
+
+  &__tagline {
+    display: block;
+    margin-top: 0.035em;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.0685em;
+    line-height: 1.21;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    color: $text-muted;
+  }
+}

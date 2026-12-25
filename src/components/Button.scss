@@ -1,0 +1,78 @@
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  gap: 10px;
+  padding: 16px 24px;
+  border: 1px solid transparent;
+  border-radius: 36px;
+  font-size: 16px;
+  line-height: 20px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+
+  // Gradient outline: a masked ring, so the page still shows through.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+
+  &--primary {
+    background: linear-gradient(120.25deg, #8c01fa -3%, #000 102.3%) border-box;
+
+    &::before { background: linear-gradient(90deg, #440178, #7c01dd); }
+  }
+
+  &--outline {
+    background: rgba($bg, 0.2);
+
+    &::before { background: linear-gradient(100deg, #ba9cff 0%, #33204f 60%, #440178 100%); }
+  }
+
+  &__arrows {
+    display: block;
+    width: 14px;
+    height: 20px;
+    overflow: hidden;
+  }
+
+  &__strip {
+    display: flex;
+    gap: 4px;
+    width: 50px;
+    color: #f4f0ff;
+    transform: translateX(-36px);
+    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+
+    svg {
+      flex: none;
+      width: 14px;
+      height: 20px;
+    }
+  }
+
+  @include hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 36px rgba($violet, 0.45);
+
+    .btn__strip { transform: translateX(0); }
+  }
+
+  &:active { transform: scale(0.97); }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    .btn__strip { transition: none; }
+  }
+}

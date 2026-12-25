@@ -1,0 +1,109 @@
+.footer {
+  position: relative;
+  padding: f(96, 56) 20px 27px;
+  font-family: $font-footer;
+  color: rgba($text-muted, 0.6);
+
+  &__inner {
+    width: f(1448);
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  &__top {
+    display: flex;
+    gap: f(96, 24);
+    padding: 47px 0 48px;
+    border-top: 1px solid #2b2466;
+  }
+
+  &__brand {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    p {
+      max-width: 329px;
+      margin-top: 21px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+  }
+
+  &__logo { font-size: 228px; }
+
+  &__group {
+    flex: 0 0 auto;
+    width: f(150, 140);
+
+    &--company { width: f(120, 90); }
+    &--social { width: 100px; }
+
+    h2 {
+      width: fit-content;
+      font-family: $font;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      @include gradient-text(linear-gradient(to top, #37ccf7, #39105e));
+    }
+
+    ul {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    a {
+      display: block;
+      width: fit-content;
+      font-size: 16px;
+      line-height: 22px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      transition: color 0.25s ease, transform 0.25s ease;
+
+      @include hover {
+        color: #fff;
+        transform: translateX(4px);
+      }
+    }
+
+    svg { flex: none; }
+  }
+
+  &__group &__social {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-feature-settings: 'liga' 0;
+  }
+
+  &__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #242424;
+    font-size: 14px;
+    line-height: 24px;
+    color: rgba($text-muted, 0.5);
+  }
+
+  @include down($bp-lg) {
+    &__top {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 40px 24px;
+    }
+
+    &__brand { grid-column: 1 / -1; }
+    &__bottom { padding-right: 60px; } // room for the sound button
+  }
+
+  @include down($bp-md) {
+    &__top { grid-template-columns: 1fr 1fr; }
+    &__group a { padding: 4px 0; }
+  }
+}

@@ -1,0 +1,132 @@
+.support {
+  position: relative;
+  padding: f(157, 90) 0;
+
+  &__gradient {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  // Fades into the sections above and below.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    height: 187px;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: -20px;
+    background: linear-gradient($bg, rgba($bg, 0));
+  }
+
+  &::after {
+    bottom: -23px;
+    background: linear-gradient(rgba($bg, 0), $bg);
+  }
+
+  &__title {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+
+    p {
+      font-size: f(36, 20);
+      line-height: 1;
+      color: $cyan;
+    }
+
+    h2 {
+      margin-top: f(16, 12);
+      font-size: f(96, 44);
+      line-height: 0.9;
+    }
+
+    em {
+      font-style: normal;
+      padding-bottom: 0.1em; // keeps the clipped gradient under descenders
+      @include gradient-text(linear-gradient(80deg, #714dff -112%, #9c83ff 26%, #e151ff 68%));
+    }
+  }
+
+  &__track {
+    position: relative;
+    z-index: 2;
+    height: f(440, 390);
+    margin-top: f(72, 48);
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:active { cursor: grabbing; }
+    &:focus-visible { outline-offset: -4px; }
+  }
+
+  @include down($bp-md) {
+    &__track { height: 300px; }
+  }
+}
+
+.support-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: f(460, 380);
+  height: f(320, 290);
+  padding: 0 f(30, 20) f(3);
+  border: 1px solid #343434;
+  border-radius: 20px;
+  background: rgba(#fff, 0.1) padding-box;
+  text-align: center;
+  will-change: transform;
+  transition: background 0.35s ease, border-color 0.35s ease;
+
+  h3 {
+    margin-bottom: f(-1, 6);
+    font-size: f(30, 23);
+    line-height: 1.5;
+    white-space: nowrap;
+    text-shadow: 0 0 1px $violet, 1px 1px 1px $violet, 1px 1px 2px $violet;
+  }
+
+  p {
+    font-size: f(22, 17);
+    line-height: 1.5;
+    color: rgba(#fff, 0.8);
+  }
+
+  a {
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+    text-decoration-thickness: 1px;
+    transition: color 0.25s ease;
+
+    @include hover { color: $cyan; }
+  }
+
+  @include hover {
+    background: rgba(#fff, 0.15) padding-box;
+    border-color: rgba($cyan, 0.5);
+  }
+
+  @include down($bp-md) {
+    width: min(82vw, 380px);
+    height: 300px;
+
+    p { font-size: 16px; }
+    h3 { font-size: 22px; }
+  }
+}

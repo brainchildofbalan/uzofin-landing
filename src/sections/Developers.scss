@@ -1,0 +1,73 @@
+.developers {
+  position: relative;
+  height: f(600);
+  padding-top: f(160);
+
+  &__art {
+    position: absolute;
+    top: f(40);
+    left: 50%;
+    width: max(100%, 1100px);
+    height: f(560);
+    transform: translateX(-50%);
+
+    img,
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    svg { height: 110%; } // artwork frame is 616px tall, visible part 560px
+  }
+
+  .wire {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 8 200;
+    stroke-dashoffset: 10; // parked just before the start of the wire
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+
+  &__content {
+    position: relative;
+    left: f(13);
+    text-align: center;
+  }
+
+  h2 {
+    font-size: f(80, 34);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  em {
+    font-style: normal;
+    @include gradient-text(linear-gradient(90deg, #714dff -179%, #9c83ff 2%, #e151ff 58%));
+  }
+
+  p {
+    margin: f(16, 12) 0 f(32, 24);
+    font-size: f(20, 15);
+    line-height: 1.2;
+    color: $text-muted;
+  }
+
+  @include down($bp-lg) {
+    height: auto;
+    padding: 110px 20px;
+
+    &__content { left: 0; }
+    p { line-height: 1.5; }
+
+    &__art {
+      top: 0;
+      height: 100%;
+
+      svg { display: none; }
+      img { object-fit: cover; }
+    }
+  }
+}
