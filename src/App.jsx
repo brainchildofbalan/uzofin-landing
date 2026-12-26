@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { SoundProvider } from './context/SoundContext.jsx';
+import { useSmoothScroll } from './hooks/useSmoothScroll.js';
 import Header from './components/Header.jsx';
 import Preloader from './components/Preloader.jsx';
 import SoundToggle from './components/SoundToggle.jsx';
@@ -13,13 +14,16 @@ import Future from './sections/Future.jsx';
 import Footer from './sections/Footer.jsx';
 
 export default function App() {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false); // loaded: the hero comes in
+  const [unlocked, setUnlocked] = useState(false); // the hero has settled: the page may scroll
   const onLoaded = useCallback(() => setReady(true), []);
+  const onGone = useCallback(() => setUnlocked(true), []);
+  useSmoothScroll(unlocked);
 
   return (
     <SoundProvider>
       <a className="skip-link" href="#content">Skip to content</a>
-      <Preloader onDone={onLoaded} />
+      <Preloader onDone={onLoaded} onGone={onGone} />
       <Header />
       <main id="content">
         <Hero ready={ready} />

@@ -1,73 +1,75 @@
 .developers {
+  --lines: #{f(560)}; // height of the lines artwork; the wires fill 68% of it
+  --shift: #{f(26)}; // the design sets this block 13px right of the page centre
+
   position: relative;
-  height: f(600);
-  padding-top: f(160);
-
-  &__art {
-    position: absolute;
-    top: f(40);
-    left: 50%;
-    width: max(100%, 1100px);
-    height: f(560);
-    transform: translateX(-50%);
-
-    img,
-    svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    svg { height: 110%; } // artwork frame is 616px tall, visible part 560px
-  }
-
-  .wire {
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 8 200;
-    stroke-dashoffset: 10; // parked just before the start of the wire
-    filter: drop-shadow(0 0 6px currentColor);
-  }
-
-  &__content {
-    position: relative;
-    left: f(13);
-    text-align: center;
-  }
+  isolation: isolate; // keeps the lines behind the text but above the page
+  padding: f(160, 96) 0 calc(var(--lines) / 2 - #{f(56)});
+  text-align: center;
 
   h2 {
+    padding: 0 20px 0 calc(20px + var(--shift));
     font-size: f(80, 34);
     line-height: 1.15;
     letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   em {
     font-style: normal;
-    @include gradient-text(linear-gradient(90deg, #714dff -179%, #9c83ff 2%, #e151ff 58%));
+    @include gradient-text(linear-gradient(19deg, #714dff -92.9%, #9c83ff 20.5%, #e151ff 55.1%));
   }
 
   p {
     margin: f(16, 12) 0 f(32, 24);
+    padding: 0 20px 0 calc(20px + var(--shift));
     font-size: f(20, 15);
     line-height: 1.2;
     color: $text-muted;
+    text-wrap: balance;
   }
 
-  @include down($bp-lg) {
-    height: auto;
-    padding: 110px 20px;
+  &__cta {
+    position: relative;
+    padding-left: var(--shift);
+  }
 
-    &__content { left: 0; }
-    p { line-height: 1.5; }
+  &__lines {
+    position: absolute;
+    z-index: -1;
+    top: calc(50% - #{f(1.8)});
+    left: 0;
+    width: 100%;
+    height: var(--lines);
+    overflow: hidden;
+    transform: translateY(-50%);
+    pointer-events: none;
 
-    &__art {
-      top: 0;
+    // Drawn around its own centre, so the extra width moves the hub behind the button.
+    canvas {
+      display: block;
+      width: calc(100% + var(--shift) * 0.84);
       height: 100%;
+    }
 
-      svg { display: none; }
-      img { object-fit: cover; }
+    // Fallback artwork: its wires meet at 306px of 560px, moved to the centre.
+    img {
+      position: absolute;
+      top: -4.6%;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  // The copy now spans most of the screen, so the wires fan out below it.
+  @include down($bp-lg) {
+    --lines: 268px;
+    --shift: 0px;
+
+    p {
+      margin-bottom: 76px;
+      line-height: 1.5;
     }
   }
 }

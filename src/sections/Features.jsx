@@ -1,11 +1,12 @@
 import { useRef } from 'react';
 import { FEATURE_ROWS } from '../data/content.js';
+import { gsap, useGSAP, MOTION_OK } from '../utils/gsap.js';
 import { useReveal } from '../hooks/useReveal.js';
 import './Features.scss';
 
 const Arrow = () => (
   <svg viewBox="0 0 31 31" aria-hidden="true">
-    <path d="M9.300 22 21.5 9.7M10.300 9.3H22V21" fill="none" stroke="currentColor" strokeWidth="1.3" />
+    <path d="M8.95 22.35 21.6 9.75M8.75 9.75H21.6V22.3" fill="none" stroke="currentColor" strokeWidth="1.5" />
   </svg>
 );
 
@@ -35,6 +36,28 @@ function FeatureRow({ items, offset, reverse }) {
 export default function Features() {
   const root = useRef(null);
   useReveal(root);
+
+  // Each row glides in the way it is already drifting, one after the other.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const distance = Math.min(window.innerWidth * 0.25, 320);
+        gsap.from('.feature-row', {
+          x: (_, row) => (row.classList.contains('feature-row--reverse') ? -distance : distance),
+          autoAlpha: 0,
+          duration: 1.6,
+          stagger: 0.18,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: { trigger: '.features__rows', start: 'top 85%', once: true },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
   return (
     <section className="features" id="why" ref={root}>
       <h2 data-reveal>Why <em>UzOFin?</em></h2>

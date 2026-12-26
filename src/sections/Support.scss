@@ -1,5 +1,6 @@
 .support {
   position: relative;
+  isolation: isolate; // keeps the bottom fade from covering the next section
   padding: f(157, 90) 0;
 
   &__gradient {
@@ -33,6 +34,7 @@
 
   &__title {
     position: relative;
+    top: f(1);
     z-index: 2;
     text-align: center;
 
@@ -45,13 +47,13 @@
     h2 {
       margin-top: f(16, 12);
       font-size: f(96, 44);
-      line-height: 0.9;
+      line-height: 0.8958; // 86px
     }
 
     em {
       font-style: normal;
       padding-bottom: 0.1em; // keeps the clipped gradient under descenders
-      @include gradient-text(linear-gradient(80deg, #714dff -112%, #9c83ff 26%, #e151ff 68%));
+      @include gradient-text(linear-gradient(26.7deg, #714dff -46.6%, #9c83ff 36.9%, #e151ff 62.6%));
     }
   }
 
@@ -61,6 +63,7 @@
     height: f(440, 390);
     margin-top: f(72, 48);
     overflow: hidden;
+    overflow: clip visible; // lets the cards travel in from above and below
     cursor: grab;
     touch-action: pan-y;
     user-select: none;
@@ -86,19 +89,47 @@
   width: f(460, 380);
   height: f(320, 290);
   padding: 0 f(30, 20) f(3);
-  border: 1px solid #343434;
+  border: 1px solid transparent;
   border-radius: 20px;
-  background: rgba(#fff, 0.1) padding-box;
+  background: rgba(#fff, 0.1) border-box;
   text-align: center;
+  translate: 0 var(--rise, 0px); // entrance only; the carousel owns `transform`
   will-change: transform;
   transition: background 0.35s ease, border-color 0.35s ease;
 
+  // Outline that catches the light at the top-left corner and fades out.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(#fff, 0.235), rgba(#fff, 0.012) 65%);
+    pointer-events: none;
+    @include ring-mask;
+  }
+
+  // The same breathing glow as the suite cards.
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    @include glow-idle;
+  }
+
   h3 {
-    margin-bottom: f(-1, 6);
+    margin-bottom: 3px;
     font-size: f(30, 23);
     line-height: 1.5;
     white-space: nowrap;
-    text-shadow: 0 0 1px $violet, 1px 1px 1px $violet, 1px 1px 2px $violet;
+    // Gradient outline: shows through the transparent stroke around the letters.
+    background: linear-gradient(90deg, #440178, $violet);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-stroke: 2px transparent;
   }
 
   p {
@@ -108,9 +139,10 @@
   }
 
   a {
+    padding-block: 10px; // bigger tap area; does not move the text
     white-space: nowrap;
     text-decoration: underline;
-    text-underline-offset: 0.12em;
+    text-underline-offset: 0.075em;
     text-decoration-thickness: 1px;
     transition: color 0.25s ease;
 
@@ -118,8 +150,10 @@
   }
 
   @include hover {
-    background: rgba(#fff, 0.15) padding-box;
+    background: rgba(#fff, 0.15) border-box;
     border-color: rgba($cyan, 0.5);
+
+    &::after { @include glow-breathing($cyan, 34%); } // brighter backdrop than the suite's
   }
 
   @include down($bp-md) {

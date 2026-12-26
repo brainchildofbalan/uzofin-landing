@@ -8,6 +8,7 @@
     font-size: f(20, 14);
     line-height: 1.5;
     letter-spacing: 1px;
+    text-indent: 1px; // balances the letter-spacing after the last letter
     text-align: center;
     text-transform: uppercase;
     color: $cyan;

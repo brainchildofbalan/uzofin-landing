@@ -1,17 +1,31 @@
 import { lazy, Suspense, useRef } from 'react';
 import { gsap, useGSAP, MOTION_OK, prefersReducedMotion } from '../utils/gsap.js';
+import { useRingFlight } from '../hooks/useRingFlight.js';
 import Button from '../components/Button.jsx';
-import ringLeft from '../assets/ring-left.webp';
-import ringRight from '../assets/ring-right.webp';
+import ringLeft from '../assets/ring-full.webp';
+import ringRight from '../assets/ring-full-right.webp';
+import ringLeftSmall from '../assets/ring-full-1400.webp';
+import ringRightSmall from '../assets/ring-full-right-1400.webp';
 import './Hero.scss';
 
 // Three.js is the largest dependency, so it loads after the first paint.
 const ParticleField = lazy(() => import('../components/ParticleField.jsx'));
 
+const RINGS = [
+  { side: 'right', src: ringRight, small: ringRightSmall },
+  { side: 'left', src: ringLeft, small: ringLeftSmall },
+];
+// Phones are told less than the real 657px, so that 3x screens settle for the
+// 1400px file too: still over 2 pixels per point, at a third of the memory.
+// Keep in step with the preload links in index.html.
+const RING_SIZES = '(max-width: 777px) 460px, min(85vw, 1464px)';
+
 export default function Hero({ ready }) {
   const root = useRef(null);
 
-  // Entrance, played once the preloader lifts.
+  useRingFlight(root, ready);
+
+  // The copy comes in as the rings settle.
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
@@ -19,11 +33,11 @@ export default function Hero({ ready }) {
         gsap.set('[data-hero]', { autoAlpha: 0 });
         return;
       }
-      gsap
-        .timeline({ defaults: { ease: 'power3.out' } })
-        .fromTo('.hero__ring--left', { xPercent: -30, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 1.8 }, 0.2)
-        .fromTo('.hero__ring--right', { xPercent: 30, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 1.8 }, 0.2)
-        .fromTo('[data-hero]', { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.14 }, 0.45);
+      gsap.fromTo(
+        '[data-hero]',
+        { y: 40, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 1.5, stagger: 0.16, delay: 1.25, ease: 'power3.out' },
+      );
     },
     { scope: root, dependencies: [ready] },
   );
@@ -34,8 +48,8 @@ export default function Hero({ ready }) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const scrollTrigger = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 };
-        gsap.to('.hero__ring--left img', { xPercent: -12, yPercent: 12, scrollTrigger });
-        gsap.to('.hero__ring--right img', { xPercent: 12, yPercent: 12, scrollTrigger });
+        gsap.to('.hero__ring--left > *', { xPercent: -4.9, yPercent: 5.4, scrollTrigger });
+        gsap.to('.hero__ring--right > *', { xPercent: 4.9, yPercent: 5.4, scrollTrigger });
       });
       return () => mm.revert();
     },
@@ -44,14 +58,20 @@ export default function Hero({ ready }) {
 
   return (
     <section className="hero" id="top" ref={root}>
-      <div className="hero__ring hero__ring--right"><img src={ringRight} alt="" /></div>
-      <div className="hero__ring hero__ring--left"><img src={ringLeft} alt="" /></div>
-      <div className="hero__shade" />
       {!prefersReducedMotion() && (
         <Suspense fallback={null}>
-          <ParticleField className="hero__particles" />
+          <ParticleField className={`hero__particles ${ready ? 'is-on' : ''}`} />
         </Suspense>
       )}
+      <div className="hero__rings" aria-hidden="true">
+        {RINGS.map(({ side, src, small }) => (
+          <div key={side} className={`hero__ring hero__ring--${side}`}>
+            <span className="hero__glow" />
+            <img src={src} srcSet={`${small} 1400w, ${src} 2400w`} sizes={RING_SIZES} alt="" />
+            <span className="hero__dim" />
+          </div>
+        ))}
+      </div>
       <div className="hero__content">
         <h1 data-hero>
           AI-powered <em>Banking &amp; Payment Solutions</em> built for Modern Businesses

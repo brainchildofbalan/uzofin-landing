@@ -1,21 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP, prefersReducedMotion } from '../utils/gsap.js';
+import { FLIGHT_TIME } from '../hooks/useRingFlight.js';
 import Logo from './Logo.jsx';
 import './Preloader.scss';
 
+const MIN_SHOW = 1200; // long enough to see the rings, even when everything is cached
 const MAX_WAIT = 3500; // never hold the page back longer than this
 
-/** Counts up while fonts and images load, then lifts away like a curtain. */
-export default function Preloader({ onDone }) {
+// Hidden while loading. The hero itself stays: its rings are part of the loader.
+const PAGE = '.header, .sound, .footer, main > :not(.hero)';
+
+/**
+ * Counts up while fonts and images load. The ring around the logo is the
+ * hero's own two, stacked (see useRingFlight): the slot here marks where they wait.
+ * The page always starts at the top, and scrolls once the rings have landed.
+ */
+export default function Preloader({ onDone, onGone }) {
   const root = useRef(null);
   const bar = useRef(null);
   const count = useRef(null);
+  const progress = useRef({ v: 0 });
   const [ready, setReady] = useState(false);
   const [gone, setGone] = useState(prefersReducedMotion);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
     if (gone) {
       onDone();
+      onGone();
       return undefined;
     }
     document.body.classList.add('is-locked');
@@ -23,32 +35,42 @@ export default function Preloader({ onDone }) {
       if (document.readyState === 'complete') resolve();
       else window.addEventListener('load', resolve, { once: true });
     });
+    const shown = new Promise((resolve) => { setTimeout(resolve, MIN_SHOW); });
+    const rings = [...document.querySelectorAll('.hero__ring img')].map((img) => img.decode().catch(() => {}));
     const timer = setTimeout(() => setReady(true), MAX_WAIT);
-    Promise.all([loaded, document.fonts?.ready]).then(() => setReady(true));
+    Promise.all([loaded, shown, document.fonts?.ready, ...rings]).then(() => setReady(true));
     return () => {
       clearTimeout(timer);
       document.body.classList.remove('is-locked');
     };
-  }, [gone, onDone]);
+  }, [gone, onDone, onGone]);
 
   useGSAP(
     () => {
       if (gone) return;
-      const progress = { v: ready ? Number(count.current.textContent) : 0 };
-      const paint = () => {
-        count.current.textContent = Math.round(progress.v);
-        bar.current.style.transform = `scaleX(${progress.v / 100})`;
-      };
+      const countTo = (v, duration, ease) => ({
+        v,
+        duration,
+        ease,
+        overwrite: true,
+        onUpdate: () => {
+          count.current.textContent = Math.round(progress.current.v);
+          bar.current.style.transform = `scaleX(${progress.current.v / 100})`;
+        },
+      });
       if (!ready) {
-        gsap.to(progress, { v: 80, duration: 1.6, ease: 'power2.out', onUpdate: paint });
+        gsap.set(PAGE, { autoAlpha: 0 });
+        gsap.to(progress.current, countTo(80, 1.6, 'power2.out'));
         return;
       }
       gsap
         .timeline()
-        .to(progress, { v: 100, duration: 0.6, ease: 'power2.inOut', onUpdate: paint })
+        .to(progress.current, countTo(100, 0.6, 'power2.inOut'))
         .add(onDone)
-        .to(root.current, { yPercent: -100, duration: 0.9, ease: 'power4.inOut' })
-        .add(() => setGone(true));
+        .addLabel('flight')
+        .to(root.current, { autoAlpha: 0, scale: 0.95, duration: 0.4, ease: 'sine.out' }, 'flight')
+        .to(PAGE, { autoAlpha: 1, duration: 1.3, ease: 'sine.inOut', clearProps: 'opacity,visibility' }, 'flight+=1.1')
+        .add(() => setGone(true), `flight+=${FLIGHT_TIME}`);
     },
     { dependencies: [ready], revertOnUpdate: false },
   );
@@ -56,6 +78,7 @@ export default function Preloader({ onDone }) {
   if (gone) return null;
   return (
     <div className="preloader" ref={root} role="status" aria-label="Loading">
+      <span className="preloader__rings" data-ring-slot aria-hidden="true" />
       <Logo id="preloader" className="preloader__logo" />
       <div className="preloader__track"><span ref={bar} /></div>
       <p aria-hidden="true"><span ref={count}>0</span>%</p>

@@ -1,4 +1,6 @@
 .preloader {
+  --ring: min(94vw, clamp(300px, 78vh, 1040px));
+  --logo: clamp(140px, calc(var(--ring) * 0.33), 240px); // always fits inside the rings
   position: fixed;
   z-index: 100;
   inset: 0;
@@ -7,12 +9,21 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
-  background: $bg;
 
-  &__logo { font-size: clamp(180px, 20vw, 260px); }
+  // The hero rings are laid over this slot, around the logo.
+  &__rings {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--ring);
+    height: var(--ring);
+    transform: translate(-50%, -50%);
+  }
+
+  &__logo { font-size: var(--logo); }
 
   &__track {
-    width: clamp(180px, 20vw, 260px);
+    width: var(--logo);
     height: 2px;
     background: #222;
 

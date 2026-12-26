@@ -1,15 +1,31 @@
 @use 'tools' as *;
 
+// Lato 2, as used in the design. Google Fonts and Fontsource still ship Lato 1,
+// which has different spacing.
+@font-face {
+  font-family: 'Lato';
+  font-weight: 400;
+  font-display: swap;
+  src: url('lato-font/fonts/lato-normal/lato-normal.woff2') format('woff2');
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+:root {
+  // Page side margin, shared so the header, menu, sections and footer line up.
+  --gutter: #{f(146, 20)};
+
+  @include down($bp-md) { --gutter: 20px; }
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
+  scrollbar-gutter: stable; // no sideways jump when the preloader unlocks scrolling
   scroll-padding-top: f(100, 72);
   background: $bg;
 }
@@ -26,6 +42,7 @@ body {
 
   &.is-locked {
     overflow: hidden;
+    touch-action: none;
   }
 }
 
@@ -71,6 +88,7 @@ main {
   &:focus { transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+@keyframes glow-breathe {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
 }

@@ -11,7 +11,7 @@
   em {
     font-style: normal;
     font-weight: 600;
-    @include gradient-text(linear-gradient(80deg, #714dff -78%, #9c83ff 37.5%, #e151ff 73%));
+    @include gradient-text(linear-gradient(50deg, #714dff -48.4%, #9c83ff 40.7%, #e151ff 68.1%));
   }
 
   &__intro {
@@ -29,6 +29,10 @@
     gap: 28px;
     margin-top: f(64, 40);
     overflow: hidden;
+  }
+
+  @include down($bp-lg) {
+    &__intro { text-wrap: balance; }
   }
 
   @include down($bp-md) {

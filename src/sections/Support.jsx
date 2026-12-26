@@ -1,77 +1,95 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { SUPPORT_CARDS } from '../data/content.js';
-import { gsap, prefersReducedMotion } from '../utils/gsap.js';
+import { gsap, useGSAP, MOTION_OK, prefersReducedMotion } from '../utils/gsap.js';
 import { useReveal } from '../hooks/useReveal.js';
 import gradient from '../assets/support-gradient.webp';
 import './Support.scss';
 
-// Two copies of the cards give an even count, so high and low slots alternate
+// Two copies of the cards give an even count, so high and low cards alternate
 // cleanly when the loop wraps around.
 const CARDS = [...SUPPORT_CARDS, ...SUPPORT_CARDS];
-const AUTOPLAY_SECONDS = 3.5;
+const SECONDS_PER_CARD = 7;
+const MAX_FLICK = 4; // cards per second
+const SPEED_EASING = 3; // how quickly pauses, resumes and flicks settle
 
 /**
- * Endless staggered carousel. A single number, `position`, drives everything:
- * card i sits in slot (i - position), and its height follows a cosine wave so
- * it glides between the raised and lowered rows as it moves.
+ * Endless staggered carousel that drifts sideways at a steady pace. A single
+ * number, `position`, drives everything: card i sits in slot (i - position).
+ * Each card keeps its own row, raised or lowered, for the whole trip.
  */
 function useStaggeredCarousel(track) {
-  const state = useRef({ position: 0, target: 0 });
+  const state = useRef({ position: 0, target: 0, stepping: false, speed: 0, start: 0, pitch: 1, drop: 0 });
 
-  const layout = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    const cards = el.children;
-    const compact = window.innerWidth <= 768;
-    const cardWidth = cards[0].offsetWidth;
-    const pitch = cardWidth + (compact ? 16 : cardWidth * (30 / 460));
-    const drop = compact ? 0 : el.offsetHeight - cards[0].offsetHeight;
-    // Desktop: slot 1 is centred (10px right in the design). Compact: slot 0 is.
-    const start = compact
-      ? (el.offsetWidth - cardWidth) / 2
-      : (el.offsetWidth - cardWidth) / 2 - pitch + cardWidth * (10 / 460);
-    for (let i = 0; i < cards.length; i += 1) {
-      const slot = gsap.utils.wrap(-3, CARDS.length - 3, i - state.current.position);
-      const y = (drop * (1 - Math.cos(Math.PI * slot))) / 2;
-      cards[i].style.transform = `translate3d(${start + slot * pitch}px, ${y}px, 0)`;
-    }
+  const place = useCallback(() => {
+    const { position, start, pitch, drop } = state.current;
+    [...(track.current?.children ?? [])].forEach((card, i) => {
+      const slot = gsap.utils.wrap(-4, CARDS.length - 4, i - position);
+      card.style.transform = `translate3d(${start + slot * pitch}px, ${i % 2 ? drop : 0}px, 0)`;
+    });
   }, [track]);
 
-  const goTo = useCallback((target, duration = 0.9) => {
+  const measure = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
     const s = state.current;
-    s.target = target;
+    const compact = window.innerWidth <= 740;
+    const cardWidth = el.children[0].offsetWidth;
+    s.pitch = cardWidth + (compact ? 16 : cardWidth * (30 / 460));
+    s.drop = compact ? 0 : el.offsetHeight - el.children[0].offsetHeight;
+    // Desktop: slot 1 is centred (10px right in the design). Compact: slot 0 is.
+    s.start = compact
+      ? (el.offsetWidth - cardWidth) / 2
+      : (el.offsetWidth - cardWidth) / 2 - s.pitch + cardWidth * (10 / 460);
+    place();
+  }, [place, track]);
+
+  // Arrow keys: glide to the next whole card. Quick presses add up.
+  const step = useCallback((by) => {
+    const s = state.current;
+    s.target = (s.stepping ? s.target : Math.round(s.position)) + by;
+    s.stepping = true;
+    s.speed = 0;
     gsap.to(s, {
-      position: target,
-      duration: prefersReducedMotion() ? 0 : duration,
-      ease: 'power3.inOut',
+      position: s.target,
+      duration: prefersReducedMotion() ? 0 : 0.9,
+      ease: 'power3.out',
       overwrite: true,
-      onUpdate: layout,
+      onUpdate: place,
+      onComplete: () => { s.stepping = false; },
     });
-  }, [layout]);
+  }, [place]);
 
   useEffect(() => {
     const el = track.current;
     const s = state.current;
-    layout();
-    const observer = new ResizeObserver(layout);
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(el);
-
-    // Autoplay, held while the visitor is hovering, focusing or dragging.
-    const busy = { hover: false, focus: false, drag: false };
     let visible = false;
     const inView = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     inView.observe(el);
-    const timer = prefersReducedMotion()
-      ? null
-      : setInterval(() => {
-          if (visible && !document.hidden && !busy.hover && !busy.focus && !busy.drag) goTo(s.target + 1);
-        }, AUTOPLAY_SECONDS * 1000);
 
+    // Drift, easing to a stop while the visitor is hovering, focusing or pressing.
+    const reduced = prefersReducedMotion();
+    const busy = { hover: false, focus: false, drag: false };
     let from = null;
+    const drift = (_, deltaMs) => {
+      if (!visible || from || s.stepping) return;
+      const dt = deltaMs / 1000;
+      const cruise = reduced || busy.hover || busy.focus ? 0 : 1 / SECONDS_PER_CARD;
+      s.speed += (cruise - s.speed) * (1 - Math.exp(-SPEED_EASING * dt));
+      if (Math.abs(s.speed) < 0.0005) return;
+      s.position += s.speed * dt;
+      place();
+    };
+    gsap.ticker.add(drift);
+
     const onDown = (e) => {
       if (e.button !== 0) return;
       gsap.killTweensOf(s);
-      from = { x: e.clientX, position: s.position, id: e.pointerId };
+      s.stepping = false;
+      s.speed = 0;
+      from = { x: e.clientX, position: s.position, id: e.pointerId, lastX: e.clientX, lastTime: e.timeStamp, velocity: 0 };
     };
     const onMove = (e) => {
       if (!from || e.pointerId !== from.id) return;
@@ -81,16 +99,19 @@ function useStaggeredCarousel(track) {
         el.setPointerCapture(e.pointerId);
       }
       if (busy.drag) {
-        s.position = from.position - dx / el.children[0].offsetWidth;
-        layout();
+        const elapsed = Math.max(1, e.timeStamp - from.lastTime) / 1000;
+        from.velocity = (from.lastX - e.clientX) / s.pitch / elapsed;
+        from.lastX = e.clientX;
+        from.lastTime = e.timeStamp;
+        s.position = from.position - dx / s.pitch;
+        place();
       }
     };
-    const onUp = () => {
-      if (!from) return;
-      const moved = s.position - from.position;
-      // A short flick is enough to change card.
-      const step = Math.abs(moved) > 0.12 ? Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved))) : 0;
-      goTo(Math.round(from.position) + step, 0.5);
+    const onUp = (e) => {
+      if (!from || e.pointerId !== from.id) return;
+      // A flick carries on, then settles back into the drift.
+      const flicked = busy.drag && !reduced && e.timeStamp - from.lastTime < 80;
+      s.speed = flicked ? gsap.utils.clamp(-MAX_FLICK, MAX_FLICK, from.velocity) : 0;
       from = null;
       // Cleared next tick, so the click that ends a drag can still be ignored.
       setTimeout(() => { busy.drag = false; }, 0);
@@ -113,16 +134,17 @@ function useStaggeredCarousel(track) {
     Object.entries(events).forEach(([name, fn]) => el.addEventListener(name, fn));
     el.addEventListener('click', onClick, true);
     return () => {
-      clearInterval(timer);
+      gsap.ticker.remove(drift);
       observer.disconnect();
       inView.disconnect();
       gsap.killTweensOf(s);
+      s.stepping = false;
       Object.entries(events).forEach(([name, fn]) => el.removeEventListener(name, fn));
       el.removeEventListener('click', onClick, true);
     };
-  }, [goTo, layout, track]);
+  }, [measure, place, track]);
 
-  return useCallback((step) => goTo(state.current.target + step), [goTo]);
+  return step;
 }
 
 export default function Support() {
@@ -130,6 +152,30 @@ export default function Support() {
   const track = useRef(null);
   useReveal(root);
   const move = useStaggeredCarousel(track);
+
+  // Raised cards come down and lowered ones come up, left to right, until they
+  // interlock. `--rise` leaves `transform` to the carousel, which keeps drifting.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.fromTo('.support-card', {
+          '--rise': (i) => (i % 2 ? '28px' : '-28px'),
+          autoAlpha: 0,
+        }, {
+          '--rise': '0px',
+          autoAlpha: 1,
+          duration: 1.4,
+          delay: (i) => gsap.utils.clamp(0, 4, gsap.utils.wrap(-4, CARDS.length - 4, i) + 1) * 0.14,
+          ease: 'power3.out',
+          clearProps: '--rise,opacity,visibility',
+          scrollTrigger: { trigger: track.current, start: 'top 80%', once: true },
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
 
   const onKeyDown = (e) => {
     if (e.key === 'ArrowRight') move(1);

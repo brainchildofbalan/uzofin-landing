@@ -30,12 +30,12 @@ export const NAV = [
 
 // x / y / w / h: position of the artwork inside its slot, from Figma.
 export const PARTNERS = [
-  { name: 'Brave', src: brave, slot: 113.4, w: 113, h: 37, x: 0, y: 0 },
+  { name: 'Brave', src: brave, slot: 113.4, w: 113.36, h: 37.19, x: 0, y: 0 },
   { name: 'Circle', src: circle, slot: 141, w: 141, h: 37, x: 0, y: 0 },
   { name: 'Discord', src: discord, slot: 115, w: 124, h: 24, x: -4, y: 7 },
   { name: 'Google', src: google, slot: 114, w: 96, h: 44, x: 9, y: -3 },
-  { name: 'Jump', src: jump, slot: 114, w: 99, h: 31, x: 8, y: 3 },
-  { name: 'Lollapalooza', src: lollapalooza, slot: 115, w: 105, h: 22, x: 5, y: 8 },
+  { name: 'Jump', src: jump, slot: 114, w: 99, h: 31, x: 7.2, y: 3 },
+  { name: 'Lollapalooza', src: lollapalooza, slot: 115, w: 105.23, h: 22, x: 5.19, y: 8.4 },
   { name: 'Magic Eden', src: magicEden, slot: 157, w: 157, h: 27, x: 0, y: 6 },
 ];
 
@@ -84,9 +84,9 @@ const F = {
 
 // `offset`: how far (px) the row starts to the left, to match the design frame.
 export const FEATURE_ROWS = [
-  { offset: 92, items: [F.dashboard, F.decisions, F.dashboard, F.options, F.automation, F.pricing, F.gateway] },
-  { offset: 431, reverse: true, items: [F.pricing, F.apis, F.security, F.apis, F.encryption, F.gateway, F.options, F.automation] },
-  { offset: 73, items: [F.decisions, F.scale, F.security, F.apis, F.dashboard, F.gateway, F.pricing] },
+  { offset: 92.3, items: [F.dashboard, F.decisions, F.dashboard, F.options, F.automation, F.pricing, F.gateway] },
+  { offset: 431.4, reverse: true, items: [F.pricing, F.apis, F.security, F.apis, F.encryption, F.gateway, F.options, F.automation] },
+  { offset: 73.7, items: [F.decisions, F.scale, F.security, F.apis, F.dashboard, F.gateway, F.pricing] },
 ];
 
 const LOREM =

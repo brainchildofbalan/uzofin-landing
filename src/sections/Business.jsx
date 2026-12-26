@@ -35,6 +35,15 @@ export default function Business() {
           ease: 'none',
           scrollTrigger: { trigger: '.business__spiral', start: 'top bottom', end: 'bottom top', scrub: 0.8 },
         });
+
+        // The background lines fade in as soon as the section is reached.
+        gsap.from('.business__trails', {
+          opacity: 0,
+          duration: 1.2,
+          ease: 'sine.out',
+          clearProps: 'opacity',
+          scrollTrigger: { trigger: root.current, start: 'top 50%', once: true },
+        });
       });
       return () => mm.revert();
     },
